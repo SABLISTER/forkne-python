@@ -8,7 +8,6 @@ import numpy as np
 
 import warnings
 from nose.tools import assert_true
-from numpy.testing import assert_array_almost_equal
 
 import mne
 from mne.datasets import testing
@@ -81,37 +80,6 @@ def simu_data(evoked, forward, noise_cov, n_dipoles, times):
 
 
 @testing.requires_testing_data
-def test_rap_music():
-    """Test RAP-MUSIC with evoked data
-    """
-    evoked, noise_cov, forward, forward_surf_ori, forward_fixed =\
-        _get_data()
-
-    def _check_dipoles(dipoles):
-        assert_true(len(dipoles), n_dipoles)
-        n_times = len(dipoles[0].times)
-        assert_true(dipoles[0].pos.shape[0], n_times)
-        assert_true(dipoles[0].ori.shape[0], n_times)
-
-        assert_true(dipoles[0].pos.shape[1], 3)
-        assert_true(dipoles[0].ori.shape[1], 3)
-
-    n_dipoles = 2
-
-    dipoles = rap_music(evoked, forward, noise_cov, n_dipoles=n_dipoles)
-    _check_dipoles(dipoles)
-
-    # Test with fixed forward
-    dipoles_fixed, res = rap_music(evoked, forward_surf_ori, noise_cov,
-                                   n_dipoles=n_dipoles,
-                                   return_residual=True)
-    _check_dipoles(dipoles_fixed)
-
-    # Test the residual times
-    assert_array_almost_equal(evoked.times, res.times)
-
-
-@testing.requires_testing_data
 def test_rap_music_simulated():
     """Test RAP-MUSIC with simulated evoked
     """
@@ -135,6 +103,9 @@ def test_rap_music_simulated():
 
         # Check the orientation of the first dipole
         assert_true(np.max(np.abs(np.dot(dipoles[0].ori[0],
+                                         np.array([ori1, ori2]).T))) > 0.99)
+
+        assert_true(np.max(np.abs(np.dot(dipoles[1].ori[0],
                                          np.array([ori1, ori2]).T))) > 0.99)
 
     evoked, noise_cov, forward, forward_surf_ori, forward_fixed =\
