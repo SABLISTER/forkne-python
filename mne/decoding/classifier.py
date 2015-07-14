@@ -17,8 +17,6 @@ class LinearClassifier():
         A linear classifier from sklearn with a fit method 
         that updates a coef_ attribute.
         If None the classifier will be a LogisticRegression
-    info : dict
-        measurement info
 
     Attributes
     ----------
@@ -30,7 +28,11 @@ class LinearClassifier():
     References
     ----------
     """
-    def __init__(self, clf):
+    def __init__(self, clf=None):
+        if clf is None:
+            from sklearn.linear_model import LogisticRegression
+            clf = LogisticRegression()
+        
         self.clf = clf
     
     def fit(self, X, y):
@@ -40,14 +42,14 @@ class LinearClassifier():
 
         Parameters
         ----------
-        X : array, shape=(n_trials, n_features)
+        X : array, shape=(n_epochs, n_features)
             The data to estimate the coeffiscient.
-        y : array
+        y : array, shape=(n_epochs)
             The class for each epoch.
 
         Returns
         -------
-        self : instance of CSP
+        self : instance of LinearClassifier
             Returns the modified instance.
         
         References
@@ -59,7 +61,7 @@ class LinearClassifier():
         # check for features dimension
         X = np.atleast_2d(X)
         if len(X.shape) != 2:
-            raise ValueError("X dimension should be 2 (n_trials x n_features)"
+            raise ValueError("X dimension should be 2 (n_epochs x n_features)"
                              " instead of ", X.shape)
         # check for number of classes
         classes = np.unique(y)
@@ -81,12 +83,12 @@ class LinearClassifier():
         
         Parameters
         ----------
-        X : array, shape=(n_trials, n_features)
+        X : array, shape=(n_epochs, n_features)
             The features of each trial to predict class label.
         Returns
         -------
-        C : array, shape = [n_trials]
-            Predicted class label per trials.
+        y_pred : array, shape=(n_epochs)
+            Predicted class label per epoch.
         """
         if not isinstance(X, np.ndarray):
             raise ValueError("X should be of type ndarray (got %s)."
@@ -94,7 +96,7 @@ class LinearClassifier():
         # check for features dimension
         X = np.atleast_2d(X)
         if len(X.shape) != 2:
-            raise ValueError("X dimension should be 2 (n_trials x n_features)"
+            raise ValueError("X dimension should be 2 (n_epochs x n_features)"
                              " instead of ", X.shape)
         
         y_pred = self.clf.predict(X)
